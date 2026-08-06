@@ -92,6 +92,9 @@ async def start(message: types.Message, state: FSMContext):
 
 @user_router.message(Registration.password)
 async def check_password(message: types.Message, state: FSMContext):
+    if not message.text:
+        await message.answer('Пожалуйста, отправьте пароль текстом.')
+        return
     if message.text.lower() == 'avik':
         await message.answer('Пароль верный! Представьтесь пожалуйста, напишите свою фамилию и имя 🤝')
         await state.set_state(Registration.name)
@@ -101,6 +104,9 @@ async def check_password(message: types.Message, state: FSMContext):
 
 @user_router.message(Registration.name)
 async def start(message: types.Message, state: FSMContext):
+    if not message.text:
+        await message.answer('Введите фамилию и имя текстом!')
+        return
     nickname=message.text
     if len(nickname.split())==2:
         if nickname.split()[0].isalpha()==True and nickname.split()[1].isalpha()==True:
@@ -116,6 +122,9 @@ async def start(message: types.Message, state: FSMContext):
 
 @user_router.message(Registration.birthday)
 async def start(message: types.Message, state: FSMContext):
+    if not message.text:
+        await message.answer('Введите дату рождения текстом в формате ДД.ММ.ГГГГ')
+        return
     birth=message.text
     if birth.count('.')==2:
         list_birth=birth.split('.')
@@ -272,7 +281,7 @@ async def reg_username(message: types.Message, state: FSMContext):
         import re
         return t if re.fullmatch(r"[A-Za-z0-9_]{5,32}", t or '') else None
 
-    uname = _norm(message.text)
+    uname = _norm(message.text) if message.text else None
     if not uname:
         await message.answer('Некорректный username. Пришлите @username или ссылку t.me/username')
         return
