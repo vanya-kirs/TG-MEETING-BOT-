@@ -10,6 +10,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.context import FSMContext
 from services.google_sheets import GoogleSheetsService
 from datetime import datetime, timedelta
+import hmac
 import os
 import re
 import logging
@@ -95,7 +96,11 @@ async def check_password(message: types.Message, state: FSMContext):
     if not message.text:
         await message.answer('Пожалуйста, отправьте пароль текстом.')
         return
-    if message.text.lower() == 'avik':
+    registration_password = os.getenv("REGISTRATION_PASSWORD")
+    if not registration_password:
+        await message.answer("Регистрация временно недоступна. Обратитесь к администратору.")
+        return
+    if hmac.compare_digest(message.text.encode("utf-8"), registration_password.encode("utf-8")):
         await message.answer('Пароль верный! Представьтесь пожалуйста, напишите свою фамилию и имя 🤝')
         await state.set_state(Registration.name)
     else:
